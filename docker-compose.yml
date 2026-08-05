@@ -26,5 +26,15 @@ services:
     ports:
       - "8000:8000"
 
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://10.36.170.111:8000
+    ports:
+      - "3000:3000"
+
 volumes:
   itassets_db_data:

@@ -111,9 +111,26 @@ Para agendar execução diária automática:
 .\Registrar-Tarefa.ps1 -Patrimonio "3201" -ApiUrl "https://sua-api.com" -AgentApiKey "sua-chave"
 ```
 
+Para rodar manualmente **uma vez**, direto no computador durante uma OS
+(sem precisar agendar nada), veja `agent/README.md`.
+
 **Importante:** o agente nunca altera responsável, patrimônio, filial, setor
 ou local — apenas dados técnicos e o campo "usuário atual" (regra reforçada
 no próprio endpoint `/inventario/coletar`).
+
+## 5. Diagnosticando problemas comuns
+
+**Uma tela carrega em branco / sem dados** — normalmente é um dos três:
+1. O backend não foi reiniciado depois de adicionar um router/arquivo novo.
+2. `NEXT_PUBLIC_API_URL` (frontend) não aponta para a API certa, ou
+   `CORS_ORIGINS` (backend, no `.env`) não inclui a URL do frontend —
+   nesse caso o navegador bloqueia a requisição por CORS.
+3. O usuário logado não tem o perfil necessário para aquele endpoint
+   (ex: `/banco-de-dados` exige perfil `administrador`).
+
+Abra o DevTools do navegador (F12 → aba Network) e veja o status da
+requisição que falhou — as telas agora mostram essa informação na própria
+página sempre que possível (em vez de ficar em branco).
 
 ## 5. O que já está implementado (MVP)
 
@@ -130,15 +147,40 @@ no próprio endpoint `/inventario/coletar`).
   responsável), Termo de movimentação.
 - Dashboard com estatísticas (ativos por categoria/filial/setor, OS por
   status, equipamentos sem responsável/usuário/inventário atualizado).
-- Frontend Next.js com login, dashboard, listagem e detalhe de ativos
-  (com a distinção responsável/usuário atual em destaque), pessoas e OS.
+- Frontend Next.js completo:
+  - Login, dashboard, listagem e detalhe de ativos (com a distinção
+    responsável/usuário atual em destaque).
+  - **Cadastro e edição de ativos** (`/ativos/novo`, `/ativos/[id]/editar`).
+  - **Cadastro e edição de pessoas** (`/pessoas/nova`, `/pessoas/[id]/editar`).
+  - **Abertura e acompanhamento de Ordens de Serviço**
+    (`/ordens-servico/nova`, `/ordens-servico/[id]`) — pode ser aberta a
+    partir da tela de um ativo específico. A tela da OS permite editar a
+    qualquer momento a condição de recebimento, o problema relatado, o
+    status (aberta → em andamento → concluída, etc.), diagnóstico e
+    checklist de serviços executados. Também mostra **todos os campos
+    cadastrados do equipamento** (inclusive os que ainda estão em branco)
+    para completar/corrigir dados durante o atendimento, e permite
+    **anexar fotos** (jpg/png/webp, até 8 MB cada).
+  - **Configurações** (`/configuracoes`): cadastro, edição e exclusão de
+    Filiais, Locais e Setores.
+  - **Banco de Dados** (`/banco-de-dados`, restrito a administradores):
+    painel genérico para listar, criar, editar e excluir registros
+    diretamente em qualquer tabela do sistema (exceto usuários do sistema,
+    por segurança — senha é hash). Útil para correções pontuais, mas não
+    aplica as mesmas regras de negócio das telas dedicadas (ex: não gera
+    Movimentação automaticamente ao editar o responsável de um ativo por lá).
 
-## 6. Próximos passos sugeridos (pós-MVP)
+## 6. Importando a planilha atual
 
-- Importador de planilha Excel/CSV (`/mnt` da planilha atual → banco).
-- Telas de CRUD completas no frontend (criar/editar ativo, abrir OS,
-  registrar movimentação) — hoje o frontend é focado em consulta; os
-  endpoints de escrita já existem na API e podem ser conectados a formulários.
+Veja `backend/scripts/README.md` — script que lê o Excel atual e importa
+ativos + histórico de movimentações para o banco, de forma idempotente
+(pode rodar mais de uma vez sem duplicar nada) e com mapeamento de colunas
+configurável (você ajusta um JSON para bater com os nomes de coluna da sua
+planilha, sem mexer em código).
+
+## 7. Próximos passos sugeridos (pós-MVP)
+
+- Tela de gestão de usuários do sistema (criar/editar perfil/desativar).
 - Termo de responsabilidade com assinatura digital.
 - Notificações (equipamento sem inventário há X dias, OS parada, etc).
 - Migrar `create_all` para Alembic antes de produção com dados reais.

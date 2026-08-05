@@ -1,0 +1,49 @@
+{
+  "_comentario": "Ajuste os valores (lado direito) para o texto EXATO dos cabeçalhos da sua planilha. As chaves (lado esquerdo) não devem ser alteradas - são os nomes internos usados pelo script.",
+
+  "planilha_ativos": {
+    "aba": "Ativos",
+    "colunas": {
+      "patrimonio": "Patrimônio",
+      "tipo": "Tipo",
+      "status": "Status",
+      "fabricante": "Fabricante",
+      "modelo": "Modelo",
+      "numero_serie": "Serial",
+      "processador": "Processador",
+      "memoria_ram": "Memória RAM",
+      "armazenamento": "Armazenamento",
+      "sistema_operacional": "Sistema Operacional",
+      "responsavel_nome": "Responsável",
+      "responsavel_login": "Login Responsável",
+      "usuario_atual_nome": "Usuário Atual",
+      "usuario_atual_login": "Login Usuário Atual",
+      "filial": "Filial",
+      "local": "Local",
+      "setor": "Setor",
+      "data_aquisicao": "Data de Aquisição",
+      "data_entrada": "Data de Entrada",
+      "observacoes": "Observações"
+    }
+  },
+
+  "planilha_movimentacoes": {
+    "aba": "Movimentações",
+    "colunas": {
+      "patrimonio": "Patrimônio",
+      "data": "Data",
+      "tipo": "Tipo de Movimentação",
+      "responsavel_anterior": "Responsável Anterior",
+      "responsavel_novo": "Novo Responsável",
+      "usuario_anterior": "Usuário Anterior",
+      "usuario_novo": "Novo Usuário",
+      "local_anterior": "Local Anterior",
+      "local_novo": "Novo Local",
+      "setor_anterior": "Setor Anterior",
+      "setor_novo": "Novo Setor",
+      "filial_anterior": "Filial Anterior",
+      "filial_nova": "Nova Filial",
+      "observacao": "Observação"
+    }
+  }
+}

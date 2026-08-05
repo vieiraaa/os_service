@@ -81,7 +81,7 @@ function CampoFormulario({
 
 export default function BancoDeDadosPage() {
   const pronto = useRequireAuth();
-  const { data: tabelas } = useSWR<TabelaInfo[]>(pronto ? "/admin/tabelas" : null, fetcher);
+  const { data: tabelas, error: erroTabelas, isLoading: carregandoTabelas } = useSWR<TabelaInfo[]>(pronto ? "/admin/tabelas" : null, fetcher);
 
   const [tabelaAtiva, setTabelaAtiva] = useState<string>("");
   const [linhaEditando, setLinhaEditando] = useState<Record<string, any> | null>(null);
@@ -159,14 +159,36 @@ export default function BancoDeDadosPage() {
 
   if (!pronto) return null;
 
-  if (erroLinhas instanceof ApiError && erroLinhas.status === 403) {
+  if (erroTabelas) {
+    const status = erroTabelas instanceof ApiError ? erroTabelas.status : null;
     return (
       <div className="mx-auto max-w-2xl">
+        <header className="mb-6">
+          <h1 className="font-display text-2xl font-semibold text-ink">Banco de Dados</h1>
+        </header>
         <div className="card border-alert-red/30 bg-alert-redLight p-6 text-sm text-alert-red">
-          Este painel é restrito a usuários com perfil administrador.
+          {status === 403 ? (
+            "Este painel é restrito a usuários com perfil administrador."
+          ) : status === 401 ? (
+            "Sessão expirada. Faça login novamente."
+          ) : status === 404 ? (
+            "Endpoint /admin/tabelas não encontrado no backend. Confirme se o arquivo app/routers/admin_db.py foi adicionado e registrado em app/main.py (app.include_router(admin_db.router))."
+          ) : (
+            <>
+              Não foi possível carregar as tabelas ({erroTabelas instanceof ApiError ? `HTTP ${erroTabelas.status}: ${erroTabelas.message}` : "erro de rede/CORS — confira NEXT_PUBLIC_API_URL e CORS_ORIGINS"}).
+            </>
+          )}
         </div>
       </div>
     );
+  }
+
+  if (carregandoTabelas || (!tabelas && pronto)) {
+    return <p className="mx-auto max-w-6xl text-sm text-muted">Carregando tabelas...</p>;
+  }
+
+  if (tabelas && tabelas.length === 0) {
+    return <p className="mx-auto max-w-6xl text-sm text-muted">Nenhuma tabela exposta neste painel.</p>;
   }
 
   const colunasVisiveis = schema?.colunas.slice(0, 8) || [];
@@ -226,6 +248,16 @@ export default function BancoDeDadosPage() {
             </button>
           </div>
         </div>
+      )}
+
+      {erroLinhas && (
+        <p className="mb-4 text-sm text-alert-red">
+          Não foi possível carregar os registros de "{tabelaAtiva}"
+          {erroLinhas instanceof ApiError ? ` (HTTP ${erroLinhas.status}: ${erroLinhas.message})` : ""}.
+        </p>
+      )}
+      {!linhas && !erroLinhas && tabelaAtiva && (
+        <p className="mb-4 text-sm text-muted">Carregando registros...</p>
       )}
 
       {linhas && schema && (

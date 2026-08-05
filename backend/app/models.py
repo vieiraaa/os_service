@@ -283,3 +283,23 @@ class OrdemServico(Base):
     usuario_atual = relationship("Pessoa", foreign_keys=[usuario_atual_id])
     tecnico = relationship("UsuarioSistema")
     servicos = relationship("ServicoCatalogo", secondary=os_servicos)
+    anexos = relationship("OrdemServicoAnexo", back_populates="ordem_servico", order_by="OrdemServicoAnexo.criado_em")
+
+
+# ---------------------------------------------------------------------------
+# Anexos (imagens) de uma Ordem de Serviço
+# ---------------------------------------------------------------------------
+
+class OrdemServicoAnexo(Base):
+    __tablename__ = "ordens_servico_anexos"
+    id = Column(UUID(as_uuid=False), primary_key=True, default=gen_uuid)
+    ordem_servico_id = Column(UUID(as_uuid=False), ForeignKey("ordens_servico.id"), nullable=False)
+    nome_arquivo = Column(String(255), nullable=False)
+    content_type = Column(String(100), nullable=False)
+    tamanho_bytes = Column(Integer, nullable=False)
+    # Armazenado como base64 no próprio banco - funciona em qualquer ambiente
+    # de deploy (Vercel/Render/etc) sem depender de disco persistente.
+    conteudo_base64 = Column(Text, nullable=False)
+    criado_em = Column(DateTime(timezone=True), server_default=func.now())
+
+    ordem_servico = relationship("OrdemServico", back_populates="anexos")

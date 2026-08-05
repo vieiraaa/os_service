@@ -36,7 +36,7 @@ export default function OrdensServicoPage() {
                 <th className="px-4 py-3 font-medium">Problema relatado</th>
                 <th className="px-4 py-3 font-medium">Recebida em</th>
                 <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">PDF</th>
+                <th className="px-4 py-3 font-medium">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -46,13 +46,14 @@ export default function OrdensServicoPage() {
                   <td className="px-4 py-3 text-ink">{os.problema_relatado || "—"}</td>
                   <td className="px-4 py-3 text-muted">{new Date(os.data_recebimento).toLocaleDateString("pt-BR")}</td>
                   <td className="px-4 py-3"><StatusBadge status={os.status} /></td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <a href={`/ordens-servico/${os.id}`} className="mr-3 text-tag hover:underline">Editar</a>
                     <a
                       className="text-tag hover:underline"
                       href={api.fileUrl(`/documentos/ordem-servico/${os.id}`)}
                       target="_blank"
                     >
-                      Gerar PDF
+                      PDF
                     </a>
                   </td>
                 </tr>

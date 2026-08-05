@@ -72,6 +72,15 @@ export interface OrdemServico {
   servicos: ServicoCatalogo[];
 }
 
+export interface Anexo {
+  id: string;
+  ordem_servico_id: string;
+  nome_arquivo: string;
+  content_type: string;
+  tamanho_bytes: number;
+  criado_em: string;
+}
+
 export interface DashboardResumo {
   total_ativos: number;
   ativos_por_categoria: Record<string, number>;

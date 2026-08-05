@@ -54,6 +54,27 @@ export const api = {
     request<T>(path, { method: "PATCH", body: body ? JSON.stringify(body) : undefined }),
   del: <T>(path: string) => request<T>(path, { method: "DELETE" }),
   fileUrl: (path: string) => `${API_URL}${path}`,
+  upload: async <T>(path: string, arquivo: File, campo = "arquivo"): Promise<T> => {
+    const token = getToken();
+    const formData = new FormData();
+    formData.append(campo, arquivo);
+    const res = await fetch(`${API_URL}${path}`, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      body: formData,
+    });
+    if (!res.ok) {
+      let detail = res.statusText;
+      try {
+        const body = await res.json();
+        detail = body.detail || detail;
+      } catch {
+        /* corpo vazio */
+      }
+      throw new ApiError(res.status, detail);
+    }
+    return res.json();
+  },
 };
 
 export { API_URL };

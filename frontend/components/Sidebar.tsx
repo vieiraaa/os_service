@@ -26,11 +26,11 @@ export default function Sidebar() {
     : NAV;
 
   return (
-    <aside className="flex h-screen w-60 flex-none flex-col justify-between bg-ink text-white/90">
+    <aside className="sticky top-0 flex h-screen w-60 flex-none flex-col justify-between bg-ink text-white/80">
       <div>
         <div className="flex items-center gap-2 px-5 py-6">
-          <div className="asset-tag border-white/20 bg-white/10 text-tag-light !text-white">
-            TI · 001
+          <div className="asset-tag border-white/20 bg-white/10 text-tag-light !text-black">
+            O.S. - Service
           </div>
         </div>
         <p className="px-5 pb-4 font-display text-sm font-semibold tracking-wide text-white">

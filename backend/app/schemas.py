@@ -280,6 +280,8 @@ class OrdemServicoCreate(BaseModel):
 
 class OrdemServicoUpdate(BaseModel):
     tecnico_id: Optional[str] = None
+    condicao_recebimento: Optional[str] = None
+    problema_relatado: Optional[str] = None
     diagnostico: Optional[str] = None
     servicos_executados_obs: Optional[str] = None
     observacoes: Optional[str] = None
@@ -304,3 +306,13 @@ class OrdemServicoOut(BaseModel):
     observacoes: Optional[str] = None
     status: StatusOS
     servicos: List[ServicoCatalogoOut] = []
+
+
+class AnexoOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    ordem_servico_id: str
+    nome_arquivo: str
+    content_type: str
+    tamanho_bytes: int
+    criado_em: datetime
